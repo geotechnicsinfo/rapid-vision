@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="ro" data-lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RV1 Survey — Rezistivimetru geofizic / Geophysical resistivity meter · Olatronic</title>
+<meta name="description" content="RV1 Survey: instrument compact pentru evaluare neinvazivă a subsolului. Configurații Wenner & Schlumberger. Platformă Rapid Vision · firmware Olatronic. Made in Romania.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300..900&family=Newsreader:opsz,wght@6..72,300..700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%231F3A2F'/%3E%3Cpath d='M8 18h16M11 14v8M16 14v8M21 14v8M14 22q2 -4 4 0' stroke='%23F5F1E8' stroke-width='1.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+
+<style>
+  /* === RESET === */
+  *,*::before,*::after{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+
+  /* === TOKENS === */
+  :root{
+    --bg: #F5F1E8;
+    --bg-2: #EAE3D2;
+    --paper-shadow: rgba(28,24,21,0.06);
+    --ink: #1C1815;
+    --ink-soft: #5C5448;
+    --ink-mute: #8A816F;
+    --rule: #B8AE9B;
+    --rule-soft: #D6CFBE;
+    --accent: #C2410C;
+    --deep: #1F3A2F;
+    --highlight: #FBBF24;
+    --terra: #A0522D;
+
+    --font-display: 'Fraunces', 'Times New Roman', serif;
+    --font-body: 'Newsreader', Georgia, serif;
+    --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+
+    --max: 1280px;
+    --pad: clamp(20px, 4vw, 56px);
+  }
+
+  /* === BASE === */
+  html{background:var(--bg)}
+  body{
+    font-family:var(--font-body);
+    font-size:17px;
+    line-height:1.55;
+    color:var(--ink);
+    background:var(--bg);
+    background-image:
+      radial-gradient(circle at 25% 10%, rgba(192,178,138,0.08), transparent 40%),
+      radial-gradient(circle at 75% 80%, rgba(31,58,47,0.05), transparent 40%);
+    overflow-x:hidden;
+  }
+
+  /* Subtle paper grain */
+  body::before{
+    content:'';
+    position:fixed; inset:0;
+    pointer-events:none;
+    z-index:1000;
+    opacity:0.35;
+    mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' seed='5'/%3E%3CfeColorMatrix values='0 0 0 0 0.11  0 0 0 0 0.10  0 0 0 0 0.08  0 0 0 0.045 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  ::selection{background:var(--highlight); color:var(--ink)}
+
+  /* === Language switching === */
+  [data-lang="ro"] [lang="en"]{display:none !important}
+  [data-lang="en"] [lang="ro"]{display:none !important}
+
+  /* === LAYOUT === */
+  .wrap{max-width:var(--max); margin:0 auto; padding-left:var(--pad); padding-right:var(--pad)}
+
+  /* === HEADER === */
+  header{
+    position:sticky; top:0; z-index:100;
+    background:rgba(245,241,232,0.85);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--rule-soft);
+  }
+  .header-inner{
+    max-width:var(--max); margin:0 auto;
+    padding:14px var(--pad);
+    display:flex; align-items:center; gap:24px;
+  }
+  .brand{display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--ink)}
+  .brand-mark{width:36px; height:36px; flex-shrink:0}
+  .brand-text{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:18px;
+    letter-spacing:-0.01em;
+    line-height:1;
+  }
+  .brand-text small{
+    display:block;
+    font-family:var(--font-mono);
+    font-weight:500; font-size:9px;
+    letter-spacing:0.18em;
+    color:var(--ink-mute);
+    text-transform:uppercase;
+    margin-top:3px;
+  }
+  nav{display:flex; gap:28px; margin-left:auto}
+  nav a{
+    text-decoration:none; color:var(--ink-soft);
+    font-family:var(--font-mono); font-size:12px;
+    text-transform:uppercase; letter-spacing:0.1em;
+    transition:color 0.2s;
+  }
+  nav a:hover{color:var(--accent)}
+  .lang-toggle{
+    display:flex; gap:0;
+    font-family:var(--font-mono); font-size:11px;
+    border:1px solid var(--rule); border-radius:99px;
+    overflow:hidden;
+  }
+  .lang-toggle button{
+    background:transparent; border:none; cursor:pointer;
+    padding:6px 12px;
+    font:inherit; color:var(--ink-soft);
+    text-transform:uppercase; letter-spacing:0.1em;
+    transition:all 0.2s;
+  }
+  .lang-toggle button.active{
+    background:var(--ink); color:var(--bg);
+  }
+  @media(max-width:780px){
+    nav{display:none}
+    .header-inner{gap:12px}
+  }
+
+  /* === HERO === */
+  .hero{
+    padding-top:clamp(40px, 8vw, 100px);
+    padding-bottom:clamp(60px, 10vw, 140px);
+    position:relative;
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap:clamp(40px, 6vw, 80px);
+    align-items:center;
+  }
+  @media(max-width:900px){
+    .hero-grid{grid-template-columns:1fr}
+  }
+
+  .eyebrow{
+    font-family:var(--font-mono); font-size:11px;
+    text-transform:uppercase; letter-spacing:0.18em;
+    color:var(--accent);
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:24px;
+  }
+  .eyebrow::before{
+    content:''; display:block;
+    width:36px; height:1px; background:var(--accent);
+  }
+  h1{
+    font-family:var(--font-display);
+    font-weight:300;
+    font-size:clamp(48px, 7vw, 92px);
+    line-height:0.95;
+    letter-spacing:-0.025em;
+    margin-bottom:32px;
+    font-variation-settings: "opsz" 144;
+  }
+  h1 em{
+    font-style:italic;
+    font-weight:400;
+    color:var(--deep);
+  }
+  h1 strong{
+    font-weight:800;
+    color:var(--accent);
+    font-style:normal;
+  }
+  .hero-lead{
+    font-family:var(--font-display);
+    font-weight:300;
+    font-size:clamp(20px, 2.2vw, 26px);
+    line-height:1.4;
+    color:var(--ink-soft);
+    max-width:540px;
+    margin-bottom:36px;
+  }
+  .hero-meta{
+    display:flex; gap:32px; flex-wrap:wrap;
+    font-family:var(--font-mono); font-size:11px;
+    text-transform:uppercase; letter-spacing:0.12em;
+    color:var(--ink-mute);
+    padding-top:24px;
+    border-top:1px solid var(--rule-soft);
+  }
+  .hero-meta strong{
+    display:block; color:var(--ink);
+    font-family:var(--font-display); font-weight:600;
+    font-size:18px; text-transform:none; letter-spacing:0;
+    margin-top:4px;
+  }
+
+  /* === HERO DEVICE SVG === */
+  .device-frame{
+    position:relative;
+    aspect-ratio: 4/5;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .device-frame svg{width:100%; height:auto}
+  .device-frame::before{
+    content:''; position:absolute; inset:-20px;
+    background: radial-gradient(circle at 30% 30%, rgba(194,65,12,0.08), transparent 60%);
+    z-index:-1;
+  }
+  .crosshair-corner{
+    position:absolute; width:24px; height:24px;
+    border:1px solid var(--rule);
+  }
+  .crosshair-corner.tl{top:0; left:0; border-right:none; border-bottom:none}
+  .crosshair-corner.tr{top:0; right:0; border-left:none; border-bottom:none}
+  .crosshair-corner.bl{bottom:0; left:0; border-right:none; border-top:none}
+  .crosshair-corner.br{bottom:0; right:0; border-left:none; border-top:none}
+
+  /* === SECTION COMMON === */
+  section{
+    padding:clamp(60px, 9vw, 120px) 0;
+    border-top:1px solid var(--rule-soft);
+    position:relative;
+  }
+  .section-num{
+    font-family:var(--font-mono); font-size:11px;
+    color:var(--accent);
+    letter-spacing:0.15em;
+    margin-bottom:16px;
+  }
+  h2{
+    font-family:var(--font-display);
+    font-weight:300;
+    font-size:clamp(34px, 5vw, 60px);
+    line-height:1.05;
+    letter-spacing:-0.02em;
+    margin-bottom:20px;
+    max-width:820px;
+    font-variation-settings: "opsz" 96;
+  }
+  h2 em{font-style:italic; color:var(--deep); font-weight:400}
+  .section-lead{
+    font-family:var(--font-display); font-weight:300;
+    font-size:clamp(18px, 1.7vw, 22px);
+    line-height:1.5;
+    color:var(--ink-soft);
+    max-width:680px;
+    margin-bottom:48px;
+  }
+
+  /* === MANIFESTO === */
+  .manifesto-grid{
+    display:grid;
+    grid-template-columns:1fr 1.6fr;
+    gap:60px;
+    align-items:start;
+  }
+  @media(max-width:780px){.manifesto-grid{grid-template-columns:1fr; gap:32px}}
+  .manifesto-side{
+    font-family:var(--font-mono);
+    font-size:11px; text-transform:uppercase; letter-spacing:0.15em;
+    color:var(--ink-mute);
+    padding-top:8px;
+    line-height:1.8;
+  }
+  .manifesto-body p{
+    font-family:var(--font-display); font-weight:300;
+    font-size:clamp(20px, 2vw, 26px); line-height:1.45;
+    margin-bottom:24px;
+  }
+  .manifesto-body p:first-child::first-letter{
+    font-family:var(--font-display); font-weight:700;
+    font-size:5em; line-height:0.85;
+    float:left;
+    margin:6px 14px -8px 0;
+    color:var(--accent);
+  }
+
+  /* === HOW IT WORKS === */
+  .how-grid{
+    display:grid;
+    grid-template-columns:1fr 1.3fr;
+    gap:60px; align-items:center;
+  }
+  @media(max-width:900px){.how-grid{grid-template-columns:1fr}}
+  .how-steps{
+    list-style:none;
+    counter-reset:step;
+  }
+  .how-steps li{
+    counter-increment:step;
+    padding:24px 0 24px 64px;
+    border-bottom:1px solid var(--rule-soft);
+    position:relative;
+  }
+  .how-steps li:last-child{border-bottom:none}
+  .how-steps li::before{
+    content: "0" counter(step);
+    position:absolute; left:0; top:24px;
+    font-family:var(--font-mono); font-size:13px; font-weight:500;
+    color:var(--accent);
+    letter-spacing:0.05em;
+  }
+  .how-steps h4{
+    font-family:var(--font-display); font-weight:600;
+    font-size:22px;
+    margin-bottom:6px;
+  }
+  .how-steps p{color:var(--ink-soft); font-size:15.5px}
+
+  .wenner-illustration{
+    background:#fff;
+    border:1px solid var(--rule-soft);
+    border-radius:8px;
+    padding:24px;
+    box-shadow: 0 1px 0 var(--paper-shadow), 0 12px 40px var(--paper-shadow);
+  }
+  .wenner-illustration svg{width:100%; height:auto; display:block}
+  .wenner-caption{
+    font-family:var(--font-mono); font-size:10.5px;
+    text-transform:uppercase; letter-spacing:0.12em;
+    color:var(--ink-mute);
+    margin-top:14px; padding-top:14px;
+    border-top:1px solid var(--rule-soft);
+    text-align:center;
+  }
+
+  /* === FEATURES === */
+  .features{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:1px;
+    background:var(--rule-soft);
+    border:1px solid var(--rule-soft);
+  }
+  @media(max-width:900px){.features{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:540px){.features{grid-template-columns:1fr}}
+  .feature{
+    background:var(--bg);
+    padding:36px 32px 40px;
+    transition:background 0.3s;
+  }
+  .feature:hover{background:var(--bg-2)}
+  .feature-icon{
+    width:56px; height:56px;
+    margin-bottom:24px;
+    color:var(--deep);
+  }
+  .feature-icon svg{width:100%; height:100%; stroke:currentColor; fill:none; stroke-width:1.4}
+  .feature h4{
+    font-family:var(--font-display); font-weight:600;
+    font-size:21px; line-height:1.2;
+    margin-bottom:10px;
+  }
+  .feature p{color:var(--ink-soft); font-size:15px; line-height:1.5}
+
+  /* === AI SECTION === */
+  .ai-section{
+    background:var(--deep);
+    color:var(--bg);
+    border-top:none;
+    position:relative;
+    overflow:hidden;
+  }
+  .ai-section::before{
+    content:''; position:absolute; inset:0;
+    background:
+      radial-gradient(circle at 80% 10%, rgba(251,191,36,0.06), transparent 50%),
+      radial-gradient(circle at 10% 90%, rgba(194,65,12,0.05), transparent 50%);
+    pointer-events:none;
+  }
+  .ai-section > .wrap{position:relative}
+  .ai-section .section-num{color:var(--highlight)}
+  .ai-section h2{color:var(--bg)}
+  .ai-section h2 em{color:var(--highlight)}
+  .ai-section .section-lead{color:rgba(245,241,232,0.72)}
+
+  .ai-badge{
+    display:inline-block;
+    font-family:var(--font-mono); font-size:11px; font-weight:700;
+    color:var(--deep); background:var(--highlight);
+    padding:3px 10px; border-radius:99px;
+    letter-spacing:0.1em;
+    margin-bottom:8px;
+    vertical-align:middle;
+  }
+
+  .ai-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(310px, 1fr));
+    gap:1px;
+    background:rgba(245,241,232,0.1);
+    border:1px solid rgba(245,241,232,0.1);
+    margin-top:36px;
+  }
+  .ai-card{
+    background:var(--deep);
+    padding:32px 28px;
+    transition:background 0.3s;
+    display:flex; flex-direction:column;
+  }
+  .ai-card:hover{background:#26433A}
+  .ai-card-icon{
+    width:44px; height:44px;
+    margin-bottom:18px;
+    color:var(--highlight);
+  }
+  .ai-card-icon svg{width:100%; height:100%; stroke:currentColor; fill:none; stroke-width:1.4}
+  .ai-card h4{
+    font-family:var(--font-display); font-weight:600;
+    font-size:21px; line-height:1.2;
+    color:var(--bg);
+    margin-bottom:10px;
+  }
+  .ai-card p{
+    color:rgba(245,241,232,0.7);
+    font-size:14.5px; line-height:1.5;
+    margin-bottom:18px;
+    flex:1;
+  }
+  .ai-output{
+    background:#0A1410;
+    border-radius:4px;
+    border-left:2px solid var(--highlight);
+    padding:14px 16px;
+    font-family:var(--font-mono); font-size:11.5px;
+    line-height:1.75;
+    color:#5C8A6F;
+    white-space:pre-line;
+    overflow-x:auto;
+  }
+  .ai-output .ok{color:var(--highlight)}
+  .ai-output .warn{color:#FBA74D}
+  .ai-output .err{color:#F87171}
+  .ai-output .arrow{color:var(--highlight); font-weight:700}
+  .ai-output .num{color:#86EFAC}
+  .ai-output .dim{color:#3D5C4D}
+
+  /* AI inline mention indicator (small label "AI" in copy) */
+  .ai-section .footnote{
+    margin-top:32px;
+    font-family:var(--font-mono); font-size:11px;
+    color:rgba(245,241,232,0.5);
+    text-transform:uppercase; letter-spacing:0.1em;
+    border-top:1px solid rgba(245,241,232,0.12);
+    padding-top:18px;
+  }
+  .ai-section .footnote em{color:var(--highlight); font-style:normal}
+
+
+  .apps{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));
+    gap:18px;
+  }
+  .apps-subhead{
+    margin-top:60px; margin-bottom:24px;
+    display:flex; align-items:baseline; gap:18px;
+    border-bottom:1px solid var(--rule-soft);
+    padding-bottom:14px;
+  }
+  .apps-subhead:first-child{margin-top:0}
+  .apps-subhead .num{
+    font-family:var(--font-mono); font-size:11px;
+    color:var(--accent); letter-spacing:0.15em;
+  }
+  .apps-subhead h3{
+    font-family:var(--font-display); font-weight:500;
+    font-size:clamp(22px, 2.6vw, 30px);
+    letter-spacing:-0.01em;
+    flex:1;
+  }
+  .apps-subhead h3 em{font-style:italic; color:var(--deep)}
+  .apps-disclaimer{
+    margin-bottom:28px;
+    padding:16px 20px;
+    background:rgba(31,58,47,0.06);
+    border-left:3px solid var(--deep);
+    border-radius:0 4px 4px 0;
+    font-size:14.5px; line-height:1.55;
+    color:var(--ink-soft);
+    font-style:italic;
+  }
+  .apps-disclaimer strong{
+    font-style:normal; color:var(--ink);
+    display:block; margin-bottom:4px;
+    font-family:var(--font-mono); font-size:11px;
+    text-transform:uppercase; letter-spacing:0.12em;
+  }
+  .app{
+    padding:20px;
+    background:var(--bg-2);
+    border-radius:6px;
+    transition:transform 0.3s ease;
+  }
+  .app:hover{transform:translateY(-3px)}
+  .app-illustration{
+    width:100%; aspect-ratio:1; margin-bottom:16px;
+    background:var(--bg);
+    border-radius:4px;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--accent);
+    overflow:hidden;
+  }
+  .app-illustration svg{width:65%; height:65%; stroke:currentColor; fill:none; stroke-width:1.3}
+  .app h4{
+    font-family:var(--font-display); font-weight:600;
+    font-size:18px; line-height:1.2;
+    margin-bottom:8px;
+  }
+  .app p{font-size:14px; color:var(--ink-soft); line-height:1.45}
+
+  /* === SPECS === */
+  .specs-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:60px;
+  }
+  @media(max-width:780px){.specs-grid{grid-template-columns:1fr; gap:24px}}
+  .specs-table{
+    width:100%; border-collapse:collapse;
+    font-family:var(--font-mono); font-size:13px;
+  }
+  .specs-table tr{border-bottom:1px solid var(--rule-soft)}
+  .specs-table th{
+    text-align:left;
+    font-family:var(--font-mono); font-weight:500;
+    font-size:11px; text-transform:uppercase;
+    letter-spacing:0.1em; color:var(--ink-mute);
+    padding:14px 16px 14px 0;
+    width:42%;
+    vertical-align:top;
+  }
+  .specs-table td{
+    padding:14px 0;
+    color:var(--ink);
+    font-weight:500;
+  }
+  .specs-table td .note{
+    display:block; font-size:11px;
+    color:var(--ink-mute); font-weight:400; margin-top:3px;
+  }
+  .specs-aside{
+    background:var(--deep);
+    color:var(--bg);
+    padding:40px;
+    border-radius:8px;
+    align-self:start;
+    position:relative;
+    overflow:hidden;
+  }
+  .specs-aside::before{
+    content:'Ω'; position:absolute;
+    right:-30px; bottom:-60px;
+    font-family:var(--font-display);
+    font-size:280px; font-weight:300;
+    color:rgba(245,241,232,0.06);
+    line-height:1;
+  }
+  .specs-aside h4{
+    font-family:var(--font-display); font-weight:600;
+    font-size:24px; margin-bottom:16px;
+    position:relative;
+  }
+  .specs-aside p{
+    font-size:15.5px; line-height:1.55;
+    color:rgba(245,241,232,0.78);
+    position:relative;
+  }
+  .specs-aside ul{
+    list-style:none; margin-top:20px;
+    position:relative;
+  }
+  .specs-aside li{
+    font-family:var(--font-mono); font-size:12px;
+    padding:8px 0;
+    border-bottom:1px solid rgba(245,241,232,0.12);
+    color:rgba(245,241,232,0.85);
+  }
+  .specs-aside li::before{
+    content:'+ '; color:var(--highlight); font-weight:700;
+  }
+
+  .preliminary-note{
+    margin-top:40px;
+    padding:14px 18px;
+    background:rgba(251,191,36,0.18);
+    border-left:3px solid var(--highlight);
+    font-family:var(--font-mono); font-size:11px;
+    text-transform:uppercase; letter-spacing:0.1em;
+    color:var(--ink-soft);
+    line-height:1.5;
+    border-radius:0 4px 4px 0;
+  }
+
+  /* === CTA === */
+  .cta{
+    background:var(--ink);
+    color:var(--bg);
+    margin-top:0;
+    padding:clamp(80px,12vw,140px) 0;
+    border-top:none;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .cta::before{
+    content:''; position:absolute; inset:0;
+    background:
+      repeating-linear-gradient(45deg, transparent 0, transparent 80px,
+                                rgba(245,241,232,0.025) 80px, rgba(245,241,232,0.025) 81px);
+    pointer-events:none;
+  }
+  .cta h2{
+    color:var(--bg);
+    margin-left:auto; margin-right:auto;
+    text-align:center;
+  }
+  .cta h2 em{color:var(--highlight)}
+  .cta-lead{
+    color:rgba(245,241,232,0.7);
+    margin:0 auto 40px;
+    text-align:center;
+  }
+  .cta-actions{
+    display:flex; gap:16px; justify-content:center;
+    flex-wrap:wrap;
+  }
+  .btn{
+    display:inline-block;
+    font-family:var(--font-mono); font-size:13px; font-weight:500;
+    text-transform:uppercase; letter-spacing:0.1em;
+    padding:18px 36px;
+    text-decoration:none;
+    border-radius:99px;
+    transition:transform 0.2s, background 0.2s, color 0.2s;
+    border:1px solid transparent;
+  }
+  .btn-primary{background:var(--highlight); color:var(--ink)}
+  .btn-primary:hover{transform:translateY(-2px); background:#FCD34D}
+  .btn-ghost{
+    background:transparent; color:var(--bg);
+    border-color:rgba(245,241,232,0.3);
+  }
+  .btn-ghost:hover{border-color:var(--highlight); color:var(--highlight)}
+
+  /* === FOOTER === */
+  footer{
+    background:var(--bg);
+    padding:48px 0 32px;
+    border-top:1px solid var(--rule-soft);
+    font-family:var(--font-mono); font-size:12px;
+    color:var(--ink-mute);
+  }
+  .footer-grid{
+    display:grid;
+    grid-template-columns:auto 1fr auto;
+    gap:32px;
+    align-items:center;
+  }
+  @media(max-width:680px){.footer-grid{grid-template-columns:1fr; text-align:center; gap:16px}}
+  .footer-brand{display:flex; gap:10px; align-items:center; color:var(--ink)}
+  .footer-brand svg{width:24px; height:24px}
+  .footer-brand span{
+    font-family:var(--font-display); font-weight:700;
+    font-size:14px; letter-spacing:-0.01em;
+  }
+  .footer-meta{
+    text-align:right;
+    line-height:1.7;
+  }
+  .footer-meta a{color:var(--accent); text-decoration:none}
+  .footer-meta a:hover{text-decoration:underline}
+
+  /* === Reveal animation === */
+  @keyframes fadeUp{
+    from{opacity:0; transform:translateY(20px)}
+    to{opacity:1; transform:translateY(0)}
+  }
+  .hero-text > *{
+    animation:fadeUp 0.8s ease both;
+  }
+  .hero-text > *:nth-child(1){animation-delay:0.0s}
+  .hero-text > *:nth-child(2){animation-delay:0.1s}
+  .hero-text > *:nth-child(3){animation-delay:0.2s}
+  .hero-text > *:nth-child(4){animation-delay:0.3s}
+  .hero-text > *:nth-child(5){animation-delay:0.4s}
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none !important; transition:none !important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================ HEADER ================ -->
+<header>
+  <div class="header-inner">
+    <a class="brand" href="#top">
+      <svg class="brand-mark" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="20" cy="20" r="19" fill="#1F3A2F"/>
+        <!-- 4 vertical electrode lines -->
+        <line x1="9" y1="16" x2="9" y2="26" stroke="#F5F1E8" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="16" y1="16" x2="16" y2="26" stroke="#F5F1E8" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="24" y1="16" x2="24" y2="26" stroke="#F5F1E8" stroke-width="1.6" stroke-linecap="round"/>
+        <line x1="31" y1="16" x2="31" y2="26" stroke="#F5F1E8" stroke-width="1.6" stroke-linecap="round"/>
+        <!-- ground line -->
+        <line x1="6" y1="16" x2="34" y2="16" stroke="#F5F1E8" stroke-width="1" opacity="0.7"/>
+        <!-- current arc -->
+        <path d="M 9 17 Q 20 30 31 17" stroke="#FBBF24" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-text">
+        RV1 Survey
+        <small>Rapid Vision · Olatronic platform</small>
+      </span>
+    </a>
+    <nav>
+      <a href="#cum-functioneaza"><span lang="ro">Cum funcționează</span><span lang="en">How it works</span></a>
+      <a href="#caracteristici"><span lang="ro">Caracteristici</span><span lang="en">Features</span></a>
+      <a href="#ai"><span lang="ro">AI</span><span lang="en">AI</span></a>
+      <a href="#aplicatii"><span lang="ro">Aplicații</span><span lang="en">Applications</span></a>
+      <a href="#specificatii"><span lang="ro">Specificații</span><span lang="en">Specs</span></a>
+      <a href="#contact"><span lang="ro">Contact</span><span lang="en">Contact</span></a>
+    </nav>
+    <div class="lang-toggle" role="group" aria-label="Language">
+      <button data-set-lang="ro" class="active" aria-pressed="true">RO</button>
+      <button data-set-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ================ HERO ================ -->
+<section class="hero" style="border-top:none; padding-top:60px">
+  <div class="wrap hero-grid">
+
+    <div class="hero-text">
+      <div class="eyebrow">
+        <span lang="ro">RV1 Survey · Sistem Rapid Vision · Generația 2026</span>
+        <span lang="en">RV1 Survey · Rapid Vision System · 2026 Generation</span>
+      </div>
+
+      <h1>
+        <span lang="ro">Vezi ce e <em>sub</em> <strong>pământ</strong>.</span>
+        <span lang="en"><em>Look</em> beneath the <strong>surface</strong>.</span>
+      </h1>
+
+      <p class="hero-lead">
+        <span lang="ro">Evaluare compactă, neinvazivă, a subsolului — pentru
+          operațiuni de teren. Civile, științifice, sau de intervenție.</span>
+        <span lang="en">Compact non-invasive subsurface assessment for field
+          operations. Civilian, scientific, or emergency response.</span>
+      </p>
+
+      <div class="cta-actions" style="justify-content:flex-start">
+        <a href="#contact" class="btn btn-primary" style="background:var(--accent); color:var(--bg)">
+          <span lang="ro">Cere ofertă</span>
+          <span lang="en">Request a quote</span>
+        </a>
+        <a href="#cum-functioneaza" class="btn" style="border:1px solid var(--rule); color:var(--ink)">
+          <span lang="ro">Vezi cum funcționează</span>
+          <span lang="en">See how it works</span>
+        </a>
+      </div>
+
+      <div class="hero-meta">
+        <div>
+          <span lang="ro">Configurații</span><span lang="en">Configurations</span>
+          <strong>Wenner · Schlumberger</strong>
+        </div>
+        <div>
+          <span lang="ro">Range</span><span lang="en">Range</span>
+          <strong>1 – 20 000 Ω·m</strong>
+        </div>
+        <div>
+          <span lang="ro">Construit în</span><span lang="en">Made in</span>
+          <strong>România</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="device-frame">
+      <span class="crosshair-corner tl"></span>
+      <span class="crosshair-corner tr"></span>
+      <span class="crosshair-corner bl"></span>
+      <span class="crosshair-corner br"></span>
+
+      <!-- ===== DEVICE ILLUSTRATION ===== -->
+      <svg viewBox="0 0 320 400" xmlns="http://www.w3.org/2000/svg" aria-label="OLAtronic RV1 device">
+        <!-- shadow -->
+        <ellipse cx="160" cy="385" rx="120" ry="8" fill="#1C1815" opacity="0.12"/>
+        <!-- main body -->
+        <rect x="50" y="40" width="220" height="330" rx="12" fill="#2A2520" stroke="#1C1815" stroke-width="1.5"/>
+        <!-- top decorative band -->
+        <rect x="50" y="40" width="220" height="36" rx="12" fill="#1F3A2F"/>
+        <rect x="50" y="68" width="220" height="8" fill="#1F3A2F"/>
+        <text x="64" y="62" font-family="JetBrains Mono, monospace" font-size="10" fill="#F5F1E8" letter-spacing="2">Olatronic OS</text>
+        <circle cx="252" cy="58" r="3" fill="#FBBF24"/>
+        <text x="240" y="62" font-family="JetBrains Mono, monospace" font-size="8" fill="#F5F1E8" text-anchor="end">PWR</text>
+
+        <!-- screen -->
+        <rect x="68" y="92" width="184" height="100" rx="3" fill="#0A1410" stroke="#1C1815"/>
+        <rect x="72" y="96" width="176" height="92" rx="2" fill="#0F2A1F"/>
+        <!-- screen content -->
+        <text x="80" y="118" font-family="JetBrains Mono, monospace" font-size="9" fill="#5C8A6F">WENNER  a=1.00m</text>
+        <text x="80" y="172" font-family="JetBrains Mono, monospace" font-size="9" fill="#5C8A6F">f=100Hz  n=8/10</text>
+        <text x="160" y="148" font-family="Fraunces, serif" font-weight="700" font-size="32" fill="#FBBF24" text-anchor="middle">399 Ω·m</text>
+        <!-- mini graph -->
+        <polyline points="200,178 210,176 220,177 230,174 240,172" stroke="#5C8A6F" stroke-width="1" fill="none" opacity="0.6"/>
+
+        <!-- brand mark on body: RV1 SURVEY wordmark -->
+        <g transform="translate(160,222)">
+          <text x="0" y="0" font-family="Fraunces, serif" font-weight="700" font-size="20" fill="#5C5448" text-anchor="middle" letter-spacing="1">RV1 Survey</text>
+          <line x1="-50" y1="6" x2="50" y2="6" stroke="#5C5448" stroke-width="0.5" opacity="0.5"/>
+          <text x="0" y="18" font-family="JetBrains Mono, monospace" font-size="8" fill="#5C5448" text-anchor="middle" letter-spacing="2">RAPID VISION</text>
+        </g>
+
+        <!-- Buttons -->
+        <g>
+          <!-- 4-way nav -->
+          <circle cx="100" cy="270" r="22" fill="none" stroke="#5C5448" stroke-width="1"/>
+          <circle cx="100" cy="270" r="14" fill="#1C1815" stroke="#5C5448"/>
+          <path d="M 100 258 L 96 264 L 104 264 Z" fill="#5C5448"/>
+          <path d="M 100 282 L 96 276 L 104 276 Z" fill="#5C5448"/>
+          <path d="M 88 270 L 94 266 L 94 274 Z" fill="#5C5448"/>
+          <path d="M 112 270 L 106 266 L 106 274 Z" fill="#5C5448"/>
+          <!-- OK button -->
+          <circle cx="170" cy="270" r="12" fill="#1F3A2F" stroke="#5C5448"/>
+          <text x="170" y="274" font-family="JetBrains Mono, monospace" font-size="9" fill="#F5F1E8" text-anchor="middle">OK</text>
+          <!-- Menu button -->
+          <rect x="200" y="258" width="36" height="24" rx="3" fill="#1C1815" stroke="#5C5448"/>
+          <text x="218" y="274" font-family="JetBrains Mono, monospace" font-size="8" fill="#F5F1E8" text-anchor="middle">MENU</text>
+        </g>
+
+        <!-- Connector posts (banana plugs) for 4 electrodes -->
+        <g transform="translate(0,310)">
+          <text x="160" y="-2" font-family="JetBrains Mono, monospace" font-size="8" fill="#8A816F" text-anchor="middle" letter-spacing="2">ELECTROZI · ELECTRODES</text>
+          <!-- A -->
+          <circle cx="82" cy="14" r="9" fill="#1C1815" stroke="#3B82F6" stroke-width="1.4"/>
+          <circle cx="82" cy="14" r="4" fill="#3B82F6"/>
+          <text x="82" y="34" font-family="JetBrains Mono, monospace" font-size="9" fill="#3B82F6" text-anchor="middle" font-weight="700">A</text>
+          <!-- M -->
+          <circle cx="135" cy="14" r="9" fill="#1C1815" stroke="#15803D" stroke-width="1.4"/>
+          <circle cx="135" cy="14" r="4" fill="#15803D"/>
+          <text x="135" y="34" font-family="JetBrains Mono, monospace" font-size="9" fill="#15803D" text-anchor="middle" font-weight="700">M</text>
+          <!-- N -->
+          <circle cx="185" cy="14" r="9" fill="#1C1815" stroke="#15803D" stroke-width="1.4"/>
+          <circle cx="185" cy="14" r="4" fill="#15803D"/>
+          <text x="185" y="34" font-family="JetBrains Mono, monospace" font-size="9" fill="#15803D" text-anchor="middle" font-weight="700">N</text>
+          <!-- B -->
+          <circle cx="238" cy="14" r="9" fill="#1C1815" stroke="#3B82F6" stroke-width="1.4"/>
+          <circle cx="238" cy="14" r="4" fill="#3B82F6"/>
+          <text x="238" y="34" font-family="JetBrains Mono, monospace" font-size="9" fill="#3B82F6" text-anchor="middle" font-weight="700">B</text>
+        </g>
+
+        <!-- USB-C port -->
+        <rect x="148" y="358" width="24" height="6" rx="3" fill="#1C1815" stroke="#5C5448"/>
+        <text x="160" y="378" font-family="JetBrains Mono, monospace" font-size="7" fill="#8A816F" text-anchor="middle">USB-C</text>
+
+        <!-- Decorative measurement line -->
+        <g opacity="0.5">
+          <line x1="50" y1="392" x2="270" y2="392" stroke="#5C5448" stroke-width="0.4" stroke-dasharray="2 2"/>
+          <text x="160" y="402" font-family="JetBrains Mono, monospace" font-size="7" fill="#8A816F" text-anchor="middle">220 mm</text>
+        </g>
+      </svg>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================ MANIFESTO ================ -->
+<section id="ce-este">
+  <div class="wrap">
+    <div class="manifesto-grid">
+      <aside class="manifesto-side">
+        00
+        <br><br>
+        <span lang="ro">Manifest</span>
+        <span lang="en">Manifesto</span>
+      </aside>
+      <div class="manifesto-body">
+        <p lang="ro">
+          Rezistivimetria geofizică costă 5 000–25 000 € pe instrument profesional și
+          presupune o curbă de învățare brutală. <em>Noi am proiectat un aparat
+          care încape în rucsac, costă cât o bicicletă, și produce date pe care
+          le poate citi orice geolog, agronom, arheolog sau echipă de intervenție.</em>
+        </p>
+        <p lang="ro">
+          Ω se calculează singur. Cifrele apar pe ecran. Datele se exportă pe stick.
+          Restul timpului îl folosești unde trebuie: <strong style="color:var(--accent)">pe teren.</strong>
+        </p>
+        <p lang="ro" style="font-size:clamp(17px, 1.5vw, 20px); color:var(--ink-soft); line-height:1.5">
+          Și — pentru prima dată într-un rezistivimetru de teren — un asistent AI te
+          ghidează la fiecare pas, validează semnalul, detectează anomaliile și
+          generează raportul. <a href="#ai" style="color:var(--accent); text-decoration:none; border-bottom:1px solid currentColor">Vezi suita AI ↓</a>
+        </p>
+
+        <p lang="en">
+          Professional resistivity meters cost €5,000–25,000 and demand a brutal learning curve.
+          <em>We designed an instrument that fits in a backpack, costs about the same as a bicycle,
+          and produces data any geologist, agronomist, archaeologist or response team can read.</em>
+        </p>
+        <p lang="en">
+          Ohms are computed automatically. Numbers appear on screen. Data exports to a stick.
+          The rest of your time goes where it should: <strong style="color:var(--accent)">in the field.</strong>
+        </p>
+        <p lang="en" style="font-size:clamp(17px, 1.5vw, 20px); color:var(--ink-soft); line-height:1.5">
+          And — for the first time in a field resistivity meter — an AI assistant guides you
+          through every step, validates the signal, flags anomalies, and writes the report.
+          <a href="#ai" style="color:var(--accent); text-decoration:none; border-bottom:1px solid currentColor">See the AI suite ↓</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================ HOW IT WORKS ================ -->
+<section id="cum-functioneaza" style="background:var(--bg-2)">
+  <div class="wrap">
+    <div class="section-num">01 / <span lang="ro">PRINCIPIUL</span><span lang="en">PRINCIPLE</span></div>
+    <h2>
+      <span lang="ro">Patru electrozi. <em>O singură măsurătoare.</em><br>Întreaga structură a pământului.</span>
+      <span lang="en">Four electrodes. <em>One measurement.</em><br>The full structure of the ground.</span>
+    </h2>
+    <p class="section-lead">
+      <span lang="ro">Aparatul injectează un curent slab prin doi electrozi (A, B), măsoară diferența de
+      potențial între alți doi (M, N), și calculează rezistivitatea aparentă a stratului
+      de sub punctul măsurat. Mutând electrozii la spațieri mai mari, &bdquo;privești" mai în adâncime.</span>
+      <span lang="en">The device injects a small current through two electrodes (A, B), measures the voltage
+      between two others (M, N), and computes the apparent resistivity of the layer beneath the
+      measurement point. By moving the electrodes farther apart, you "look" deeper into the earth.</span>
+    </p>
+
+    <div class="how-grid">
+      <ol class="how-steps">
+        <li>
+          <h4 lang="ro">Așezi 4 electrozi în linie</h4>
+          <h4 lang="en">Place 4 electrodes in a line</h4>
+          <p lang="ro">La distanțe egale, înfipți câțiva centimetri în pământ. Pre-umezește dacă e uscat.</p>
+          <p lang="en">Equally spaced, pushed a few centimeters into the ground. Pre-wet if dry.</p>
+        </li>
+        <li>
+          <h4 lang="ro">Conectezi cei 4 cei la aparat</h4>
+          <h4 lang="en">Connect the 4 cables to the device</h4>
+          <p lang="ro">A și B = curent. M și N = tensiune. Codate pe culori, nu poți greși.</p>
+          <p lang="en">A and B = current. M and N = voltage. Color-coded, can't be confused.</p>
+        </li>
+        <li>
+          <h4 lang="ro">Apeși START</h4>
+          <h4 lang="en">Press START</h4>
+          <p lang="ro">Aparatul efectuează 10–20 cicluri cu inversare automată de polaritate, mediază, afișează ρ.</p>
+          <p lang="en">The device runs 10–20 polarity-reversing cycles, averages, shows ρ.</p>
+        </li>
+        <li>
+          <h4 lang="ro">Citești rezistivitatea</h4>
+          <h4 lang="en">Read the resistivity</h4>
+          <p lang="ro">Valori tipice: 50 Ω·m argilă umedă · 400 Ω·m nisip umed · 3 000 Ω·m rocă uscată.</p>
+          <p lang="en">Typical values: 50 Ω·m wet clay · 400 Ω·m wet sand · 3,000 Ω·m dry rock.</p>
+        </li>
+      </ol>
+
+      <div class="wenner-illustration">
+        <svg viewBox="0 0 500 320" xmlns="http://www.w3.org/2000/svg" aria-label="Wenner array geometry">
+          <!-- ground -->
+          <pattern id="dotsW" x="0" y="0" width="6" height="6" patternUnits="userSpaceOnUse">
+            <circle cx="3" cy="3" r="0.4" fill="#8A816F"/>
+          </pattern>
+          <rect x="0" y="100" width="500" height="220" fill="url(#dotsW)" opacity="0.5"/>
+
+          <!-- sensitivity ellipse -->
+          <defs>
+            <radialGradient id="sensGrad" cx="50%" cy="20%" r="60%">
+              <stop offset="0%" stop-color="#FBBF24" stop-opacity="0.55"/>
+              <stop offset="50%" stop-color="#FBBF24" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#FBBF24" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="250" cy="100" rx="170" ry="120" fill="url(#sensGrad)"/>
+
+          <line x1="0" y1="100" x2="500" y2="100" stroke="#1C1815" stroke-width="1.2"/>
+
+          <!-- electrodes -->
+          <g>
+            <line x1="120" y1="100" x2="120" y2="135" stroke="#1F3A2F" stroke-width="2.5"/>
+            <circle cx="120" cy="98" r="4" fill="#1F3A2F"/>
+            <text x="120" y="86" font-family="Fraunces, serif" font-weight="700" font-size="15" fill="#1F3A2F" text-anchor="middle">A</text>
+            <text x="120" y="74" font-family="JetBrains Mono, monospace" font-size="9" fill="#1F3A2F" text-anchor="middle">+I</text>
+
+            <line x1="207" y1="100" x2="207" y2="125" stroke="#15803D" stroke-width="2.5"/>
+            <circle cx="207" cy="98" r="4" fill="#15803D"/>
+            <text x="207" y="86" font-family="Fraunces, serif" font-weight="700" font-size="15" fill="#15803D" text-anchor="middle">M</text>
+            <text x="207" y="74" font-family="JetBrains Mono, monospace" font-size="9" fill="#15803D" text-anchor="middle">V</text>
+
+            <line x1="293" y1="100" x2="293" y2="125" stroke="#15803D" stroke-width="2.5"/>
+            <circle cx="293" cy="98" r="4" fill="#15803D"/>
+            <text x="293" y="86" font-family="Fraunces, serif" font-weight="700" font-size="15" fill="#15803D" text-anchor="middle">N</text>
+            <text x="293" y="74" font-family="JetBrains Mono, monospace" font-size="9" fill="#15803D" text-anchor="middle">V</text>
+
+            <line x1="380" y1="100" x2="380" y2="135" stroke="#1F3A2F" stroke-width="2.5"/>
+            <circle cx="380" cy="98" r="4" fill="#1F3A2F"/>
+            <text x="380" y="86" font-family="Fraunces, serif" font-weight="700" font-size="15" fill="#1F3A2F" text-anchor="middle">B</text>
+            <text x="380" y="74" font-family="JetBrains Mono, monospace" font-size="9" fill="#1F3A2F" text-anchor="middle">−I</text>
+          </g>
+
+          <!-- spacing measurements -->
+          <g font-family="JetBrains Mono, monospace" font-size="10" fill="#5C5448">
+            <line x1="120" y1="50" x2="207" y2="50" stroke="#8A816F" stroke-width="0.6"/>
+            <line x1="120" y1="46" x2="120" y2="54" stroke="#8A816F"/>
+            <line x1="207" y1="46" x2="207" y2="54" stroke="#8A816F"/>
+            <text x="163" y="46" text-anchor="middle">a</text>
+
+            <line x1="207" y1="50" x2="293" y2="50" stroke="#8A816F" stroke-width="0.6"/>
+            <line x1="293" y1="46" x2="293" y2="54" stroke="#8A816F"/>
+            <text x="250" y="46" text-anchor="middle">a</text>
+
+            <line x1="293" y1="50" x2="380" y2="50" stroke="#8A816F" stroke-width="0.6"/>
+            <line x1="380" y1="46" x2="380" y2="54" stroke="#8A816F"/>
+            <text x="336" y="46" text-anchor="middle">a</text>
+          </g>
+
+          <!-- current flow lines -->
+          <g fill="none" stroke="#1F3A2F" opacity="0.6" stroke-width="1.2">
+            <path d="M 120 102 Q 250 200 380 102"/>
+            <path d="M 120 102 Q 250 240 380 102" opacity="0.55"/>
+            <path d="M 120 102 Q 250 280 380 102" opacity="0.35"/>
+          </g>
+
+          <!-- DOI line -->
+          <line x1="0" y1="160" x2="500" y2="160" stroke="#C2410C" stroke-width="0.8" stroke-dasharray="4 3"/>
+          <text x="495" y="156" font-family="JetBrains Mono, monospace" font-size="9" fill="#C2410C" text-anchor="end" font-style="italic">
+            <tspan lang="ro">adâncime int. ≈ a/2</tspan>
+            <tspan lang="en">depth ≈ a/2</tspan>
+          </text>
+
+          <text x="250" y="180" font-family="Fraunces, serif" font-style="italic" font-size="13" fill="#92400E" text-anchor="middle">
+            <tspan lang="ro">volum măsurat</tspan>
+            <tspan lang="en">measured volume</tspan>
+          </text>
+        </svg>
+        <div class="wenner-caption">
+          <span lang="ro">Configurația WENNER · adâncimea de investigare ≈ jumătate din spațiere</span>
+          <span lang="en">WENNER configuration · depth of investigation ≈ half the spacing</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================ FEATURES ================ -->
+<section id="caracteristici">
+  <div class="wrap">
+    <div class="section-num">02 / <span lang="ro">DE CE RV1 SURVEY</span><span lang="en">WHY RV1 SURVEY</span></div>
+    <h2>
+      <span lang="ro">Decizii inginerești <em>luate cu grijă.</em></span>
+      <span lang="en">Engineering decisions <em>made with care.</em></span>
+    </h2>
+  </div>
+  <div class="wrap" style="padding-left:0; padding-right:0; max-width:var(--max)">
+    <div class="features" style="margin:0 var(--pad)">
+
+      <div class="feature">
+        <div class="feature-icon">
+          <svg viewBox="0 0 56 56"><path d="M8 36 L18 26 L26 32 L36 18 L48 24" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="24" r="3" fill="currentColor"/></svg>
+        </div>
+        <h4 lang="ro">Detecție sincronă (lock-in)</h4>
+        <h4 lang="en">Synchronous detection (lock-in)</h4>
+        <p lang="ro">Algoritm digital implementat pe ESP32 — rejectează zgomotul de rețea și pickup-ul electromagnetic. SNR &gt; 60 dB.</p>
+        <p lang="en">Digital algorithm running on ESP32 — rejects mains noise and EM pickup. SNR &gt; 60 dB.</p>
+      </div>
+
+      <div class="feature">
+        <div class="feature-icon">
+          <svg viewBox="0 0 56 56"><path d="M14 28 H 42" stroke-linecap="round"/><path d="M28 14 V 42" stroke-linecap="round"/><circle cx="28" cy="28" r="20"/></svg>
+        </div>
+        <h4 lang="ro">Inversare automată de polaritate</h4>
+        <h4 lang="en">Automatic polarity reversal</h4>
+        <p lang="ro">Punte H integrată inversează curentul de zeci de ori pe secundă. Anulează polarizarea electrozilor și self-potential-ul natural.</p>
+        <p lang="en">Built-in H-bridge reverses current dozens of times per second. Cancels electrode polarization and natural self-potential.</p>
+      </div>
+
+      <div class="feature">
+        <div class="feature-icon">
+          <svg viewBox="0 0 56 56"><rect x="14" y="14" width="28" height="28" rx="3"/><path d="M21 24 H 35 M21 28 H 32 M21 32 H 35" stroke-linecap="round"/></svg>
+        </div>
+        <h4 lang="ro">AD620 + amplificare diferențială</h4>
+        <h4 lang="en">AD620 + differential amplification</h4>
+        <p lang="ro">Amplificator de instrumentație de precizie (offset &lt; 50 µV, CMRR &gt; 100 dB) pe etajul de tensiune. Lectură stabilă chiar și cu electrozi prost contactați.</p>
+        <p lang="en">Precision instrumentation amp (offset &lt; 50 µV, CMRR &gt; 100 dB) on the voltage stage. Stable readings even with poor electrode contact.</p>
+      </div>
+
+      <div class="feature">
+        <div class="feature-icon">
+          <svg viewBox="0 0 56 56"><path d="M14 38 V 28 L20 22 V 16 H 36 V 22 L42 28 V 38 Z" stroke-linejoin="round"/><path d="M22 38 V 32 H 34 V 38" /><circle cx="28" cy="22" r="2" fill="currentColor"/></svg>
+        </div>
+        <h4 lang="ro">Carcasă de teren</h4>
+        <h4 lang="en">Field-ready enclosure</h4>
+        <p lang="ro">Aluminiu uşor frezat, IP54 împotriva ploii și prafului, capac protector pentru ecran. Funcționează la -10 °C până la +50 °C.</p>
+        <p lang="en">Milled aluminum, IP54 against rain and dust, protective screen cover. Operates from -10 °C to +50 °C.</p>
+      </div>
+
+      <div class="feature">
+        <div class="feature-icon">
+          <svg viewBox="0 0 56 56"><rect x="12" y="22" width="32" height="14" rx="2"/><rect x="44" y="26" width="2" height="6"/><path d="M18 29 H 24 M27 29 H 33" stroke-linecap="round" stroke-width="2"/></svg>
+        </div>
+        <h4 lang="ro">Autonomie 8–10 ore</h4>
+        <h4 lang="en">8–10 hour battery life</h4>
+        <p lang="ro">Acumulator Li-ion 18650 înlocuibil, încărcare USB-C, indicator de baterie pe ecran. Suficient pentru o zi întreagă pe teren.</p>
+        <p lang="en">Replaceable Li-ion 18650, USB-C charging, on-screen battery gauge. Enough for a full day in the field.</p>
+      </div>
+
+      <div class="feature">
+        <div class="feature-icon">
+          <svg viewBox="0 0 56 56"><path d="M28 14 V 42 M14 28 H 42" stroke-linecap="round"/><circle cx="28" cy="28" r="14"/><path d="M22 24 L 34 32 M22 32 L 34 24" stroke-width="0.8"/></svg>
+        </div>
+        <h4 lang="ro">Open source firmware</h4>
+        <h4 lang="en">Open source firmware</h4>
+        <p lang="ro">Cod sursă pe GitHub, sub licență MIT. Modifică algoritmii, adaugă configurații (Schlumberger, dipole-dipole) sau exportă date custom.</p>
+        <p lang="en">Source on GitHub under MIT license. Modify algorithms, add configurations (Schlumberger, dipole-dipole) or export custom data.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================ AI SUITE ================ -->
+<section id="ai" class="ai-section">
+  <div class="wrap">
+    <div class="section-num">03 / <span lang="ro">SUITĂ AI</span><span lang="en">AI SUITE</span></div>
+    <h2>
+      <span lang="ro">Aparatul tău <em>gândește</em> cu tine.</span>
+      <span lang="en">An instrument that <em>thinks</em> with you.</span>
+    </h2>
+    <p class="section-lead">
+      <span lang="ro">Șase componente AI rulează direct pe aparat sau în cloud — te ghidează prin
+      măsurători, validează semnalul, detectează anomalii, și interpretează rezultatele
+      înainte să ieși din câmp. Niciun rezistivimetru de teren n-a făcut asta vreodată.</span>
+      <span lang="en">Six AI components run on-device or in the cloud — guiding you through
+      measurements, validating signals, flagging anomalies, and interpreting results
+      before you leave the field. No field resistivity meter has ever done this.</span>
+    </p>
+
+    <div class="ai-grid">
+
+      <!-- 1. AI Measure Assist -->
+      <div class="ai-card">
+        <div class="ai-card-icon">
+          <svg viewBox="0 0 44 44">
+            <circle cx="22" cy="22" r="14"/>
+            <circle cx="22" cy="22" r="6"/>
+            <path d="M22 4 V 10 M22 34 V 40 M4 22 H 10 M34 22 H 40" stroke-linecap="round"/>
+            <path d="M18 22 L 21 25 L 27 19" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>
+          </svg>
+        </div>
+        <span class="ai-badge">AI</span>
+        <h4>Measure Assist</h4>
+        <p lang="ro">Ghidare și validare în timp real a măsurătorilor. Confirmă când ești gata să citești, te oprește dacă ceva nu e în regulă.</p>
+        <p lang="en">Real-time guidance and measurement validation. Confirms when you're ready to read; stops you if something is off.</p>
+        <pre class="ai-output">&gt; reading <span class="num">4 / 10</span>
+&gt; ρ = <span class="num">412 Ω·m</span>
+&gt; stack quality: <span class="num">94%</span>
+<span class="ok">✓ stable</span> — continue</pre>
+      </div>
+
+      <!-- 2. AI Signal Quality Check -->
+      <div class="ai-card">
+        <div class="ai-card-icon">
+          <svg viewBox="0 0 44 44">
+            <path d="M6 32 L 14 24 L 22 28 L 30 16 L 38 22" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="8" y="34" width="3" height="6" fill="currentColor" stroke="none"/>
+            <rect x="14" y="32" width="3" height="8" fill="currentColor" stroke="none"/>
+            <rect x="20" y="30" width="3" height="10" fill="currentColor" stroke="none"/>
+            <rect x="26" y="28" width="3" height="12" fill="currentColor" stroke="none"/>
+            <rect x="32" y="26" width="3" height="14" fill="currentColor" stroke="none" opacity="0.4"/>
+          </svg>
+        </div>
+        <span class="ai-badge">AI</span>
+        <h4>Signal Quality Check</h4>
+        <p lang="ro">Analiză automată a stabilității semnalului și a contactului electrozilor. Îți spune exact ce să faci.</p>
+        <p lang="en">Automatic analysis of signal stability and electrode contact. Tells you exactly what to fix.</p>
+        <pre class="ai-output">&gt; contact A: <span class="num">220 kΩ</span> <span class="ok">✓</span>
+&gt; contact B: <span class="num">1.2 MΩ</span> <span class="warn">⚠</span>
+<span class="arrow">→</span> pre-wet electrode B
+&gt; SNR: <span class="num">68 dB</span> <span class="ok">✓</span></pre>
+      </div>
+
+      <!-- 3. AI Outlier Detection -->
+      <div class="ai-card">
+        <div class="ai-card-icon">
+          <svg viewBox="0 0 44 44">
+            <path d="M6 32 L 12 28 L 18 30 L 24 26 L 30 24" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="36" cy="14" r="4" stroke-width="1.6"/>
+            <circle cx="36" cy="14" r="1.5" fill="currentColor" stroke="none"/>
+            <path d="M30 24 L 32 18" stroke-dasharray="2 2" stroke-linecap="round"/>
+            <path d="M6 38 H 38" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="ai-badge">AI</span>
+        <h4>Outlier Detection</h4>
+        <p lang="ro">Identificarea valorilor suspecte sau neconforme. Test Grubbs + regresie de drift, automat.</p>
+        <p lang="en">Identifies suspicious or non-conforming values. Grubbs test + drift regression, automatic.</p>
+        <pre class="ai-output">&gt; reading <span class="num">#6: 574 Ω·m</span>
+&gt; z-score: <span class="warn">+1.78</span>
+&gt; trend: <span class="warn">+33 Ω·m/cycle</span>
+<span class="err">⚠ drift detected</span> (p=0.01)
+<span class="arrow">→</span> rest 5 min, recalibrate</pre>
+      </div>
+
+      <!-- 4. AI Field Interpretation -->
+      <div class="ai-card">
+        <div class="ai-card-icon">
+          <svg viewBox="0 0 44 44">
+            <path d="M4 12 H 40" stroke-linecap="round"/>
+            <path d="M4 22 Q 12 18 22 22 T 40 22" stroke-linecap="round"/>
+            <path d="M4 32 Q 12 28 22 32 T 40 32" stroke-linecap="round"/>
+            <rect x="26" y="6" width="14" height="10" rx="2" stroke-width="1.2"/>
+            <line x1="33" y1="16" x2="33" y2="22" stroke-dasharray="1.5 2"/>
+            <text x="33" y="13" font-family="JetBrains Mono, monospace" font-size="6" fill="currentColor" text-anchor="middle" stroke="none">ρ?</text>
+          </svg>
+        </div>
+        <span class="ai-badge">AI</span>
+        <h4>Field Interpretation</h4>
+        <p lang="ro">Interpretare preliminară a profilului de rezistivitate. Identifică straturi, materiale probabile, pânza freatică.</p>
+        <p lang="en">Preliminary interpretation of the resistivity profile. Identifies layers, likely materials, water table.</p>
+        <pre class="ai-output">&gt; <span class="dim">Layer 1:</span> 0–0.5 m
+&gt; ρ ≈ <span class="num">380 Ω·m</span>
+<span class="ok">→</span> wet sand <span class="dim">(85%)</span>
+&gt; <span class="dim">Layer 2:</span> 0.5–2.1 m
+&gt; ρ ≈ <span class="num">95 Ω·m</span>
+<span class="ok">→</span> saturated clay <span class="dim">(92%)</span></pre>
+      </div>
+
+      <!-- 5. AI AutoReport -->
+      <div class="ai-card">
+        <div class="ai-card-icon">
+          <svg viewBox="0 0 44 44">
+            <path d="M10 6 H 28 L 36 14 V 38 H 10 Z" stroke-linejoin="round"/>
+            <path d="M28 6 V 14 H 36" stroke-linejoin="round"/>
+            <path d="M14 22 H 32 M14 28 H 32 M14 34 H 24" stroke-linecap="round"/>
+            <circle cx="34" cy="34" r="4" fill="var(--deep)" stroke-width="1.6"/>
+            <path d="M32 34 L 33.5 36 L 36 32" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="ai-badge">AI</span>
+        <h4>AutoReport</h4>
+        <p lang="ro">Generare automată de raport PDF/CSV după măsurătoare. Format compatibil IPI2WIN, gata de trimis clientului.</p>
+        <p lang="en">Automatic PDF/CSV report after measurement. IPI2WIN-compatible format, ready to send to clients.</p>
+        <pre class="ai-output">&gt; generating report…
+<span class="ok">✓</span> statistics block
+<span class="ok">✓</span> VES curve
+<span class="ok">✓</span> interpretation
+<span class="ok">✓</span> photos &amp; GPS
+&gt; PDF ready · <span class="num">2.3 MB</span>
+<span class="arrow">→</span> sync to phone</pre>
+      </div>
+
+      <!-- 6. AI Survey Coach -->
+      <div class="ai-card">
+        <div class="ai-card-icon">
+          <svg viewBox="0 0 44 44">
+            <circle cx="14" cy="34" r="4"/>
+            <circle cx="22" cy="22" r="4"/>
+            <circle cx="30" cy="10" r="4"/>
+            <path d="M14 28 Q 18 24 22 26" stroke-linecap="round" stroke-dasharray="2 2"/>
+            <path d="M22 16 Q 26 14 30 14" stroke-linecap="round" stroke-dasharray="2 2"/>
+            <path d="M30 10 L 38 6" stroke-linecap="round"/>
+            <path d="M34 4 L 38 6 L 36 10" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="ai-badge">AI</span>
+        <h4>Survey Coach</h4>
+        <p lang="ro">Asistent pas cu pas pentru operatorii fără experiență. Explică ce să faci, când și de ce.</p>
+        <p lang="en">Step-by-step assistant for operators with no prior experience. Tells you what to do, when, and why.</p>
+        <pre class="ai-output">&gt; <span class="dim">step 3 of 7</span>
+&gt; place electrode <span class="num">B</span>
+&gt; distance: <span class="num">3.0 m</span> from A
+&gt; depth: push <span class="num">10 cm</span>
+<span class="arrow">→</span> along the line east
+&gt; ready? press <span class="num">OK</span></pre>
+      </div>
+
+    </div>
+
+    <div class="footnote">
+      <span lang="ro">Componentele AI rulează în <em>edge</em> (direct pe aparat) sau în <em>cloud</em>, în funcție de complexitatea modelului. Datele tale rămân la tine — sincronizarea cu cloud-ul e opțională.</span>
+      <span lang="en">AI components run on the <em>edge</em> (on-device) or in the <em>cloud</em>, depending on model complexity. Your data stays yours — cloud sync is opt-in.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================ APPLICATIONS ================ -->
+<section id="aplicatii">
+  <div class="wrap">
+    <div class="section-num">04 / <span lang="ro">APLICAȚII</span><span lang="en">APPLICATIONS</span></div>
+    <h2>
+      <span lang="ro">Un instrument. <em>Multe domenii.</em></span>
+      <span lang="en">One instrument. <em>Many disciplines.</em></span>
+    </h2>
+    <p class="section-lead">
+      <span lang="ro">RV1 Survey produce date utile oricui are nevoie să înțeleagă structura subsolului
+      fără excavație — în domenii civile, științifice, sau de protecție civilă.</span>
+      <span lang="en">RV1 Survey produces useful data for anyone who needs to understand the subsurface
+      without digging — in civilian, scientific, or civil protection contexts.</span>
+    </p>
+
+    <!-- ===== CIVILIAN ===== -->
+    <div class="apps-subhead">
+      <span class="num">A.</span>
+      <h3>
+        <span lang="ro">Aplicații <em>civile</em></span>
+        <span lang="en">Civilian <em>applications</em></span>
+      </h3>
+    </div>
+
+    <div class="apps">
+
+      <div class="app">
+        <div class="app-illustration">
+          <svg viewBox="0 0 60 60">
+            <path d="M6 16 H 54" stroke-linecap="round"/>
+            <path d="M6 26 Q 14 22 22 26 T 38 26 T 54 26" stroke-linecap="round"/>
+            <path d="M6 38 Q 14 34 22 38 T 38 38 T 54 38" stroke-linecap="round"/>
+            <path d="M6 50 Q 14 46 22 50 T 38 50 T 54 50" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h4 lang="ro">Identificarea straturilor de pământ</h4>
+        <h4 lang="en">Soil layer identification</h4>
+        <p lang="ro">Cartare a stratificației verticale prin sondaj VES.</p>
+        <p lang="en">Map vertical stratification through VES sounding.</p>
+      </div>
+
+      <div class="app">
+        <div class="app-illustration">
+          <svg viewBox="0 0 60 60">
+            <path d="M30 12 Q 22 24 22 32 a 8 8 0 0 0 16 0 Q 38 24 30 12 Z" stroke-linejoin="round"/>
+            <path d="M10 50 H 50" stroke-linecap="round"/>
+            <path d="M16 46 H 20 M28 46 H 32 M40 46 H 44" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h4 lang="ro">Detecția zonelor cu umiditate</h4>
+        <h4 lang="en">High-moisture zone detection</h4>
+        <p lang="ro">Localizarea zonelor saturate, infiltrațiilor, scurgerilor.</p>
+        <p lang="en">Locate saturated zones, infiltration, leaks.</p>
+      </div>
+
+      <div class="app">
+        <div class="app-illustration">
+          <svg viewBox="0 0 60 60">
+            <rect x="22" y="8" width="16" height="34" />
+            <path d="M18 42 H 42" stroke-linecap="round"/>
+            <path d="M22 8 L 22 18 H 38 V 8" />
+            <circle cx="30" cy="50" r="4" stroke-linecap="round"/>
+            <path d="M28 49 Q 30 47 32 49" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h4 lang="ro">Puțuri și apă subterană</h4>
+        <h4 lang="en">Wells &amp; groundwater</h4>
+        <p lang="ro">Localizarea acviferelor pentru foraje de apă potabilă.</p>
+        <p lang="en">Locate aquifers for drinking water drilling.</p>
+      </div>
+
+      <div class="app">
+        <div class="app-illustration">
+          <svg viewBox="0 0 60 60">
+            <rect x="14" y="22" width="32" height="22" />
+            <path d="M14 22 L 30 12 L 46 22" stroke-linejoin="round"/>
+            <path d="M10 44 H 50" stroke-linecap="round"/>
+            <path d="M22 30 V 44 M30 30 V 44 M38 30 V 44"/>
+          </svg>
+        </div>
+        <h4 lang="ro">Studii geotehnice preliminare</h4>
+        <h4 lang="en">Preliminary geotechnical studies</h4>
+        <p lang="ro">Caracterizare a fundației înainte de proiectare detaliată.</p>
+        <p lang="en">Foundation characterization before detailed design.</p>
+      </div>
+
+      <div class="app">
+        <div class="app-illustration">
+          <svg viewBox="0 0 60 60">
+            <rect x="16" y="20" width="28" height="22"/>
+            <path d="M16 20 L 30 8 L 44 20" stroke-linejoin="round"/>
+            <path d="M10 42 H 50" stroke-linecap="round"/>
+            <circle cx="30" cy="32" r="2" fill="currentColor"/>
+            <path d="M30 50 L 30 56" stroke-linecap="round"/>
+            <path d="M26 56 L 30 50 L 34 56" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h4 lang="ro">Verificare teren înainte de construcții</h4>
+        <h4 lang="en">Pre-construction site survey</h4>
+        <p lang="ro">Identificarea zonelor instabile, golurilor, neomogenităților.</p>
+        <p lang="en">Identify unstable zones, voids, heterogeneities.</p>
+      </div>
+
+      <div class="app">
+        <div class="app-illustration">
+          <svg viewBox="0 0 60 60">
+            <rect x="14" y="22" width="32" height="22" />
+            <path d="M14 22 L 30 12 L 46 22" stroke-linejoin="round"/>
+            <rect x="22" y="30" width="6" height="14"/>
+            <rect x="32" y="30" width="6" height="6"/>
+            <path d="M10 50 H 50" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h4 lang="ro">Arheologie neinvazivă</h4>
+        <h4 lang="en">Non-invasive archaeology</h4>
+        <p lang="ro">Detectarea zidurilor îngropate fără sondaj distructiv.</p>
+        <p lang="en">Detect buried walls without destructive surveying.</p>
+      </div>
+
+      <div class="app">
+        <div class="app-illustration">
+          <svg viewBox="0 0 60 60">
+            <path d="M10 40 Q 18 32 30 38 Q 42 44 50 36" stroke-linecap="round"/>
+            <path d="M22 22 V 38 M30 18 V 38 M38 22 V 38" stroke-linecap="round"/>
+            <path d="M22 22 L 26 18 L 30 22 M30 18 L 34 14 L 38 22" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h4 lang="ro">Agricultură de precizie</h4>
+        <h4 lang="en">Precision agriculture</h4>
+        <p lang="ro">Cartare a umidității și texturii pentru zone de fertilizare.</p>
+        <p lang="en">Map moisture and texture for fertilization zones.</p>
+      </div>
+
+      <div class="app">
+        <div class="app-illustration">
+          <svg viewBox="0 0 60 60">
+            <path d="M6 44 L 24 28 L 38 36 L 54 16" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M6 50 H 54" stroke-linecap="round"/>
+            <path d="M14 38 L 18 42 M22 32 L 26 36 M40 30 L 44 34" stroke-linecap="round" opacity="0.6"/>
+            <path d="M50 18 L 50 14 M50 18 L 54 14" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h4 lang="ro">Monitorizare alunecări de teren</h4>
+        <h4 lang="en">Landslide monitoring</h4>
+        <p lang="ro">Urmărirea evoluției umidității pe versanți instabili.</p>
+        <p lang="en">Track moisture evolution on unstable slopes.</p>
+      </div>
+
+      <div class="app">
+        <div class="app-illustration">
+          <svg viewBox="0 0 60 60">
+            <path d="M14 44 Q 22 30 30 36 Q 38 42 46 28" />
+            <path d="M10 50 H 50" stroke-linecap="round"/>
+            <circle cx="30" cy="36" r="2" fill="currentColor"/>
+            <path d="M22 18 L 30 12 L 38 18 L 38 26 L 30 32 L 22 26 Z" />
+          </svg>
+        </div>
+        <h4 lang="ro">Studii de mediu și contaminare</h4>
+        <h4 lang="en">Environment &amp; contamination</h4>
+        <p lang="ro">Cartare a poluării subterane, hidrocarburi, săruri.</p>
+        <p lang="en">Map subsurface pollution, hydrocarbons, salts.</p>
+      </div>
+
+      <div class="app">
+        <div class="app-illustration">
+          <svg viewBox="0 0 60 60">
+            <path d="M30 12 V 26 M30 26 L 22 36 V 50 H 38 V 36 L 30 26"/>
+            <circle cx="30" cy="14" r="3" fill="currentColor"/>
+            <path d="M14 50 H 46" stroke-linecap="round"/>
+            <path d="M18 42 H 22 M38 42 H 42" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h4 lang="ro">Educație &amp; cercetare</h4>
+        <h4 lang="en">Education &amp; research</h4>
+        <p lang="ro">Universități, școli tehnice, laboratoare de geofizică.</p>
+        <p lang="en">Universities, technical schools, geophysics labs.</p>
+      </div>
+
+    </div>
+
+    <!-- ===== EMERGENCY / INFRASTRUCTURE ===== -->
+    <div class="apps-subhead" style="margin-top:80px">
+      <span class="num">B.</span>
+      <h3>
+        <span lang="ro">Intervenție &amp; <em>infrastructură</em></span>
+        <span lang="en">Emergency response &amp; <em>infrastructure</em></span>
+      </h3>
+    </div>
+
+    <div class="apps-disclaimer">
+      <strong>
+        <span lang="ro">Notă privind utilizarea</span>
+        <span lang="en">Use notice</span>
+      </strong>
+      <span lang="ro">RV1 Survey este un instrument de recunoaștere geofizică neinvazivă și evaluare
+      rapidă a terenului. <em>Nu este certificat ca echipament militar specializat și nu este
+      destinat detectării de obstacole militare</em> (mine antipersonal, tunele etc.).
+      Folosirea în context militar sau de protecție civilă trebuie validată cu autoritățile
+      competente conform legislației aplicabile.</span>
+      <span lang="en">RV1 Survey is a non-invasive geophysical reconnaissance and rapid terrain
+      assessment instrument. <em>It is not certified as specialized military equipment and is not
+      intended for military obstacle detection</em> (anti-personnel mines, tunnels, etc.).
+      Use in military or civil protection contexts should be validated with the relevant
+      authorities under applicable law.</span>
+    </div>
+
+    <div class="apps">
+
+      <div class="app">
+        <div class="app-illustration">
+          <svg viewBox="0 0 60 60">
+            <circle cx="30" cy="30" r="20"/>
+            <path d="M30 14 V 30 L 40 36" stroke-linecap="round"/>
+            <path d="M14 30 H 18 M42 30 H 46 M30 14 V 18 M30 42 V 46" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h4 lang="ro">Evaluare rapidă a terenului</h4>
+        <h4 lang="en">Rapid terrain assessment</h4>
+        <p lang="ro">Caracterizare expresă înainte de instalarea structurilor temporare.</p>
+        <p lang="en">Express characterization before temporary structures.</p>
+      </div>
+
+      <div class="app">
+        <div class="app-illustration">
+          <svg viewBox="0 0 60 60">
+            <path d="M10 46 L 30 18 L 50 46 Z" stroke-linejoin="round"/>
+            <path d="M6 46 H 54" stroke-linecap="round"/>
+            <path d="M30 18 V 46" stroke-linecap="round"/>
+            <path d="M22 52 Q 24 50 26 52 Q 28 54 30 52" stroke-linecap="round"/>
+            <path d="M34 52 Q 36 50 38 52" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h4 lang="ro">Apă pentru baze mobile / tabere</h4>
+        <h4 lang="en">Water for mobile bases / camps</h4>
+        <p lang="ro">Localizarea surselor de apă subterană în deplasare.</p>
+        <p lang="en">Locate groundwater sources during deployment.</p>
+      </div>
+
+      <div class="app">
+        <div class="app-illustration">
+          <svg viewBox="0 0 60 60">
+            <path d="M14 50 L 26 14 H 34 L 46 50 Z" stroke-linejoin="round"/>
+            <path d="M28 50 L 30 14 L 32 50" />
+            <path d="M22 32 H 38" stroke-linecap="round"/>
+            <path d="M20 42 H 40" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h4 lang="ro">Drumuri temporare &amp; piste</h4>
+        <h4 lang="en">Temporary roads &amp; runways</h4>
+        <p lang="ro">Analiză geotehnică pentru fundații ușoare, rapide.</p>
+        <p lang="en">Geotechnical analysis for light, rapid foundations.</p>
+      </div>
+
+      <div class="app">
+        <div class="app-illustration">
+          <svg viewBox="0 0 60 60">
+            <path d="M6 44 L 16 30 L 22 36 L 30 18 L 38 36 L 44 28 L 54 44 Z" stroke-linejoin="round"/>
+            <path d="M22 44 V 36 L 26 32 L 30 44" />
+            <path d="M30 44 V 36 L 34 32 L 38 44"/>
+            <path d="M6 50 H 54" stroke-linecap="round"/>
+            <circle cx="46" cy="14" r="3"/>
+            <path d="M44 14 H 48 M46 12 V 16" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h4 lang="ro">Sprijin pentru protecție civilă</h4>
+        <h4 lang="en">Civil protection support</h4>
+        <p lang="ro">După cutremure, inundații, alunecări de teren.</p>
+        <p lang="en">After earthquakes, floods, landslides.</p>
+      </div>
+
+      <div class="app">
+        <div class="app-illustration">
+          <svg viewBox="0 0 60 60">
+            <circle cx="30" cy="30" r="14"/>
+            <circle cx="30" cy="30" r="8"/>
+            <circle cx="30" cy="30" r="2.5" fill="currentColor"/>
+            <path d="M30 8 V 14 M30 46 V 52 M8 30 H 14 M46 30 H 52" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h4 lang="ro">Investigarea anomaliilor</h4>
+        <h4 lang="en">Anomaly investigation</h4>
+        <p lang="ro">Detectarea neinvazivă a contrastelor de rezistivitate în subsol.</p>
+        <p lang="en">Non-invasive detection of subsurface resistivity contrasts.</p>
+      </div>
+
+      <div class="app">
+        <div class="app-illustration">
+          <svg viewBox="0 0 60 60">
+            <path d="M6 38 Q 16 28 26 36 Q 36 44 46 30 Q 52 24 54 26" stroke-linecap="round"/>
+            <path d="M6 44 Q 16 34 26 42 Q 36 50 46 36 Q 52 30 54 32" stroke-linecap="round" opacity="0.6"/>
+            <path d="M6 32 Q 16 22 26 30 Q 36 38 46 24 Q 52 18 54 20" stroke-linecap="round" opacity="0.4"/>
+            <circle cx="20" cy="34" r="1.5" fill="currentColor"/>
+            <circle cx="38" cy="40" r="1.5" fill="currentColor"/>
+          </svg>
+        </div>
+        <h4 lang="ro">Cartografiere în teren greu accesibil</h4>
+        <h4 lang="en">Mapping in difficult terrain</h4>
+        <p lang="ro">Variații de rezistivitate în zone fără infrastructură.</p>
+        <p lang="en">Resistivity variations in zones without infrastructure.</p>
+      </div>
+
+      <div class="app">
+        <div class="app-illustration">
+          <svg viewBox="0 0 60 60">
+            <circle cx="30" cy="30" r="8"/>
+            <path d="M30 14 V 22 M30 38 V 46 M14 30 H 22 M38 30 H 46" stroke-linecap="round"/>
+            <path d="M19 19 L 24 24 M36 36 L 41 41 M19 41 L 24 36 M36 24 L 41 19" stroke-linecap="round"/>
+            <circle cx="30" cy="30" r="2" fill="currentColor"/>
+          </svg>
+        </div>
+        <h4 lang="ro">Sprijin pentru geniu &amp; logistică</h4>
+        <h4 lang="en">Engineering &amp; logistics support</h4>
+        <p lang="ro">Date geotehnice pentru echipele de infrastructură pe teren.</p>
+        <p lang="en">Geotechnical data for field infrastructure teams.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================ SPECIFICATIONS ================ -->
+<section id="specificatii" style="background:var(--bg-2)">
+  <div class="wrap">
+    <div class="section-num">05 / <span lang="ro">SPECIFICAȚII TEHNICE</span><span lang="en">TECHNICAL SPECIFICATIONS</span></div>
+    <h2>
+      <span lang="ro">Cifrele <em>contează.</em></span>
+      <span lang="en">Numbers <em>matter.</em></span>
+    </h2>
+
+    <div class="specs-grid">
+      <table class="specs-table">
+        <tr><th lang="ro">Configurații</th><th lang="en">Configurations</th>
+            <td>Wenner, Schlumberger<span class="note" lang="ro">extensibil prin firmware</span><span class="note" lang="en">firmware-extensible</span></td></tr>
+        <tr><th lang="ro">Domeniu măsurare</th><th lang="en">Measurement range</th>
+            <td>1 – 20 000 Ω·m</td></tr>
+        <tr><th lang="ro">Rezoluție</th><th lang="en">Resolution</th>
+            <td>0.1 Ω·m</td></tr>
+        <tr><th lang="ro">Precizie tipică</th><th lang="en">Typical accuracy</th>
+            <td>±2% <span class="note" lang="ro">cu lock-in activ</span><span class="note" lang="en">with lock-in active</span></td></tr>
+        <tr><th lang="ro">Frecvențe injecție</th><th lang="en">Injection frequencies</th>
+            <td>13.3 / 73 / 100 / 117 Hz</td></tr>
+        <tr><th lang="ro">Curent injecție</th><th lang="en">Injection current</th>
+            <td>1 – 50 mA <span class="note" lang="ro">control automat</span><span class="note" lang="en">auto-controlled</span></td></tr>
+        <tr><th lang="ro">Spațiere electrozi</th><th lang="en">Electrode spacing</th>
+            <td>0.3 – 30 m</td></tr>
+        <tr><th lang="ro">Electronică</th><th lang="en">Electronics</th>
+            <td>ESP32-WROOM · AD620 · TB6612FNG</td></tr>
+        <tr><th lang="ro">Display</th><th lang="en">Display</th>
+            <td>OLED 128×64 · <span lang="ro">refresh 30 Hz</span><span lang="en">30 Hz refresh</span></td></tr>
+        <tr><th lang="ro">Conectivitate</th><th lang="en">Connectivity</th>
+            <td>USB-C · WiFi · BLE</td></tr>
+        <tr><th lang="ro">Stocare locală</th><th lang="en">Local storage</th>
+            <td>microSD · ~50 000 <span lang="ro">măsurători</span><span lang="en">readings</span></td></tr>
+        <tr><th lang="ro">Format export</th><th lang="en">Export format</th>
+            <td>CSV · JSON · <span lang="ro">compatibil IPI2WIN</span><span lang="en">IPI2WIN-compatible</span></td></tr>
+        <tr><th lang="ro">Alimentare</th><th lang="en">Power</th>
+            <td>Li-ion 18650 · 3000 mAh</td></tr>
+        <tr><th lang="ro">Autonomie</th><th lang="en">Battery life</th>
+            <td>8–10 h <span lang="ro">utilizare activă</span><span lang="en">active use</span></td></tr>
+        <tr><th lang="ro">Încărcare</th><th lang="en">Charging</th>
+            <td>USB-C PD · ~3 h</td></tr>
+        <tr><th lang="ro">Dimensiuni</th><th lang="en">Dimensions</th>
+            <td>220 × 130 × 55 mm</td></tr>
+        <tr><th lang="ro">Greutate</th><th lang="en">Weight</th>
+            <td>~720 g <span lang="ro">cu acumulator</span><span lang="en">with battery</span></td></tr>
+        <tr><th lang="ro">Temperatură de operare</th><th lang="en">Operating temperature</th>
+            <td>−10 °C ... +50 °C</td></tr>
+        <tr><th lang="ro">Protecție</th><th lang="en">Protection</th>
+            <td>IP54</td></tr>
+        <tr><th lang="ro">Carcasă</th><th lang="en">Enclosure</th>
+            <td><span lang="ro">Aluminiu frezat</span><span lang="en">Milled aluminum</span></td></tr>
+      </table>
+
+      <aside class="specs-aside">
+        <h4 lang="ro">Ce primești</h4>
+        <h4 lang="en">What's in the box</h4>
+        <p lang="ro">Tot ce-ți trebuie pentru a începe măsurătorile în prima zi.</p>
+        <p lang="en">Everything you need to start measuring on day one.</p>
+        <ul>
+          <li lang="ro">Aparatul RV1 Survey</li>
+          <li lang="en">RV1 Survey device</li>
+          <li lang="ro">4 electrozi inox 30 cm</li>
+          <li lang="en">4 stainless 30 cm electrodes</li>
+          <li lang="ro">4 cabluri 25 m, codate culoare</li>
+          <li lang="en">4 color-coded 25 m cables</li>
+          <li lang="ro">Acumulator Li-ion + încărcător</li>
+          <li lang="en">Li-ion battery + charger</li>
+          <li lang="ro">Card microSD 16 GB</li>
+          <li lang="en">microSD card 16 GB</li>
+          <li lang="ro">Carcasă transport rezistentă</li>
+          <li lang="en">Hard transport case</li>
+          <li lang="ro">Manual + ghid teren (RO/EN)</li>
+          <li lang="en">Manual + field guide (RO/EN)</li>
+          <li lang="ro">Garanție 2 ani</li>
+          <li lang="en">2-year warranty</li>
+        </ul>
+      </aside>
+    </div>
+
+    <div class="preliminary-note">
+      <span lang="ro">⚠ Specificații provizorii — valorile vor fi confirmate la lansarea oficială (Q3 2026).</span>
+      <span lang="en">⚠ Preliminary specifications — values to be confirmed at official launch (Q3 2026).</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================ CTA ================ -->
+<section id="contact" class="cta">
+  <div class="wrap">
+    <div class="section-num" style="color:var(--highlight)">06 / <span lang="ro">CONTACT</span><span lang="en">CONTACT</span></div>
+    <h2>
+      <span lang="ro">Vrei <em>primul lot?</em></span>
+      <span lang="en"><em>Want</em> the first batch?</span>
+    </h2>
+    <p class="section-lead cta-lead">
+      <span lang="ro">Producem în serie scurtă în atelier propriu. Pre-comenzi deschise pentru cercetători, agronomi,
+        constructori și pasionați. Livrare estimată Q3 2026.</span>
+      <span lang="en">We produce in short runs in our own workshop. Pre-orders open for researchers, agronomists,
+        builders and enthusiasts. Estimated delivery Q3 2026.</span>
+    </p>
+    <div class="cta-actions">
+      <a href="mailto:contact@olatronic.example" class="btn btn-primary">
+        <span lang="ro">Trimite email</span>
+        <span lang="en">Send email</span>
+      </a>
+      <a href="https://github.com/" class="btn btn-ghost">
+        <span lang="ro">Vezi pe GitHub</span>
+        <span lang="en">See on GitHub</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ================ FOOTER ================ -->
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="20" cy="20" r="19" fill="#1F3A2F"/>
+          <line x1="9" y1="16" x2="9" y2="26" stroke="#F5F1E8" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="16" y1="16" x2="16" y2="26" stroke="#F5F1E8" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="24" y1="16" x2="24" y2="26" stroke="#F5F1E8" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="31" y1="16" x2="31" y2="26" stroke="#F5F1E8" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M 9 17 Q 20 30 31 17" stroke="#FBBF24" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        </svg>
+        <span>RV1 Survey</span>
+      </div>
+      <div style="text-align:center" lang="ro">
+        Platformă Rapid Vision · firmware Olatronic<br>
+        Proiectat și fabricat în România · 2026
+      </div>
+      <div style="text-align:center" lang="en">
+        Rapid Vision platform · Olatronic firmware<br>
+        Designed and manufactured in Romania · 2026
+      </div>
+      <div class="footer-meta">
+        <span>contact@olatronic.example</span>
+        <br>
+        <a href="https://github.com/">github.com/olatronic</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ================ SCRIPT ================ -->
+<script>
+  (function(){
+    const html = document.documentElement;
+    const buttons = document.querySelectorAll('.lang-toggle button');
+    const stored = (localStorage.getItem('rv1-survey-lang') ||
+                    (navigator.language && navigator.language.startsWith('en') ? 'en' : 'ro'));
+    setLang(stored);
+
+    buttons.forEach(b => b.addEventListener('click', () => setLang(b.dataset.setLang)));
+
+    function setLang(lang){
+      html.setAttribute('data-lang', lang);
+      html.setAttribute('lang', lang);
+      buttons.forEach(b => {
+        const active = b.dataset.setLang === lang;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active);
+      });
+      try { localStorage.setItem('rv1-survey-lang', lang); } catch(e){}
+    }
+  })();
+</script>
+
+</body>
+</html>
